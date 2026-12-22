@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">联系人</string>
+
+    <!-- Search & Navigation -->
+    <string name="search_contacts_hint">搜索联系人</string>
+    <string name="new_contact">新建联系人</string>
+    <string name="create_contact">新建联系人</string>
+    <string name="edit_contact">编辑联系人</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+    <string name="edit">编辑</string>
+    <string name="share">分享</string>
+    <string name="back">返回</string>
+    <string name="more_options">更多选项</string>
+    <string name="clear">清除</string>
+    <string name="confirm">确定</string>
+    <string name="discard">放弃</string>
+    <string name="keep_editing">继续编辑</string>
+
+    <!-- Picker modes -->
+    <string name="select_contact">选择联系人</string>
+    <string name="select_phone_number">选择电话号码</string>
+    <string name="select_email">选择电子邮箱</string>
+    <string name="choose_number_for">为 %1$s 选择号码</string>
+    <string name="choose_email_for">为 %1$s 选择邮箱</string>
+    <string name="no_phone_for_contact">该联系人没有电话号码</string>
+    <string name="no_email_for_contact">该联系人没有电子邮箱</string>
+
+    <!-- Home Sections & Empty States -->
+    <string name="favorites">收藏</string>
+    <string name="contacts_count">%1$d 位联系人</string>
+    <string name="selected_count">已选 %1$d 项</string>
+    <string name="empty_contacts_title">暂无联系人</string>
+    <string name="empty_contacts_subtitle">点击“新建联系人”或从 .vcf 文件导入联系人</string>
+    <string name="empty_search_title">未找到匹配的联系人</string>
+    <string name="empty_search_subtitle">尝试搜索其他姓名、号码、邮箱或公司</string>
+    <string name="unnamed_contact">（无姓名）</string>
+
+    <!-- Quick Actions -->
+    <string name="action_call">通话</string>
+    <string name="action_message">短信</string>
+    <string name="action_video">视频</string>
+    <string name="action_email">邮件</string>
+    <string name="action_favorite">收藏</string>
+    <string name="action_unfavorite">取消收藏</string>
+    <string name="action_share_vcard">分享名片 (.vcf)</string>
+    <string name="action_export_vcard">导出为 .vcf</string>
+    <string name="action_copy">复制</string>
+
+    <!-- Contact Detail Sections -->
+    <string name="section_contact_info">联系信息</string>
+    <string name="section_about_notes">关于与备注</string>
+    <string name="section_account_labels">账户与分组标签</string>
+    <string name="label_default">默认</string>
+    <string name="label_website">网站</string>
+    <string name="label_birthday">生日</string>
+    <string name="label_notes">备注</string>
+    <string name="label_organization">工作单位</string>
+    <string name="label_saved_in">存储位置</string>
+    <string name="label_groups">分组标签</string>
+    <string name="device_account">本地设备</string>
+    <string name="all_contacts">全部联系人</string>
+
+    <!-- Phone / Email / Address Types -->
+    <string name="type_mobile">手机</string>
+    <string name="type_home">住宅</string>
+    <string name="type_work">单位</string>
+    <string name="type_main">主要</string>
+    <string name="type_other">其他</string>
+    <string name="type_work_fax">单位传真</string>
+    <string name="type_home_fax">住宅传真</string>
+    <string name="type_pager">寻呼机</string>
+
+    <!-- Editor -->
+    <string name="editor_section_name">姓名</string>
+    <string name="editor_first_name">名字</string>
+    <string name="editor_last_name">姓氏</string>
+    <string name="editor_middle_name">中间名</string>
+    <string name="editor_prefix">称谓前缀</string>
+    <string name="editor_suffix">后缀</string>
+    <string name="editor_more_name_fields">更多姓名字段</string>
+    <string name="editor_fewer_name_fields">收起姓名字段</string>
+    <string name="editor_phone_number">电话号码</string>
+    <string name="editor_add_phone">添加电话</string>
+    <string name="editor_email_address">电子邮箱</string>
+    <string name="editor_add_email">添加邮箱</string>
+    <string name="editor_company">公司</string>
+    <string name="editor_job_title">职位</string>
+    <string name="editor_address">地址</string>
+    <string name="editor_add_address">添加地址</string>
+    <string name="editor_website">网站</string>
+    <string name="editor_birthday">生日</string>
+    <string name="editor_pick_birthday">设置生日</string>
+    <string name="editor_notes">备注</string>
+    <string name="editor_change_photo">更换头像</string>
+    <string name="editor_add_photo">添加头像</string>
+    <string name="editor_remove_photo">移除头像</string>
+    <string name="editor_save_to_account">保存到</string>
+    <string name="editor_empty_warning">请至少填写姓名、电话或邮箱</string>
+    <string name="editor_discard_title">放弃更改？</string>
+    <string name="editor_discard_message">您有尚未保存的更改，确定要离开吗？</string>
+
+    <!-- Accounts, Labels & Tools Sheet -->
+    <string name="sheet_title">账户与工具</string>
+    <string name="sheet_accounts">账户筛选</string>
+    <string name="sheet_labels">分组标签</string>
+    <string name="sheet_vcard_tools">导入与导出 (.vcf)</string>
+    <string name="new_label">新建标签</string>
+    <string name="label_name_hint">标签名称</string>
+    <string name="create_label">创建</string>
+    <string name="delete_label">删除标签</string>
+    <string name="import_vcf">从 .vcf 文件导入</string>
+    <string name="export_all_vcf">导出全部联系人到 .vcf</string>
+    <string name="share_all_vcf">分享全部联系人 (.vcf)</string>
+    <string name="export_selected_vcf">导出所选 (.vcf)</string>
+    <string name="select_all">全选</string>
+
+    <!-- Dialogs & Messages -->
+    <string name="delete_contact_title">删除联系人？</string>
+    <string name="delete_contact_message">“%1$s”将从您的设备和同步账户中永久删除。</string>
+    <string name="delete_contacts_title">删除 %1$d 位联系人？</string>
+    <string name="delete_contacts_message">所选联系人将被永久删除。</string>
+    <string name="copied_to_clipboard">已复制：%1$s</string>
+    <string name="contact_saved">联系人已保存</string>
+    <string name="contact_save_failed">保存联系人失败</string>
+    <string name="contact_deleted">联系人已删除</string>
+    <string name="contact_delete_failed">删除联系人失败</string>
+    <string name="contacts_deleted">已删除 %1$d 位联系人</string>
+    <string name="contact_not_found">未找到该联系人</string>
+    <string name="photo_load_failed">无法加载所选照片</string>
+    <string name="delete_label_title">删除标签？</string>
+    <string name="delete_label_message">确定删除标签“%1$s”吗？该标签下的联系人不会被删除。</string>
+    <string name="vcard_imported">已导入 %1$d 位联系人</string>
+    <string name="vcard_import_empty">在 .vcf 文件中未找到有效联系人</string>
+    <string name="vcard_import_failed">导入 .vcf 文件失败</string>
+    <string name="vcard_exported">已导出 %1$d 位联系人到 .vcf</string>
+    <string name="vcard_export_failed">导出 .vcf 文件失败</string>
+    <string name="vcard_nothing_to_export">没有可导出的联系人</string>
+    <string name="label_created">已创建标签“%1$s”</string>
+    <string name="label_deleted">已删除标签</string>
+    <string name="no_app_available">没有可处理此操作的应用</string>
+
+    <!-- Permission Screen -->
+    <string name="permission_title">访问您的联系人</string>
+    <string name="permission_subtitle">Avium 联系人需要权限以读取和管理您的联系人、收藏、分组标签和 vCard 备份。</string>
+    <string name="permission_grant">授予权限</string>
+    <string name="permission_open_settings">前往应用设置</string>
+
+    <!-- Profile, Shortcuts & Duplicates -->
+    <string name="select_address">选择地址</string>
+    <string name="select_contact_for_photo">选择要设置头像的联系人</string>
+    <string name="select_contact_for_shortcut">选择快捷方式联系人</string>
+    <string name="no_address_for_contact">此联系人没有地址</string>
+    <string name="my_profile_title">我的个人资料</string>
+    <string name="my_profile_setup_subtitle">设置您的个人名片</string>
+    <string name="my_profile_edit">编辑个人资料</string>
+    <string name="profile_saved">个人资料已保存</string>
+    <string name="merge_duplicates">合并重复联系人</string>
+    <string name="merge_duplicates_count">合并重复联系人 (%1$d)</string>
+    <string name="merge_action">合并</string>
+    <string name="no_duplicates_found">未发现重复联系人</string>
+    <string name="duplicates_merged">已合并 %1$d 位联系人</string>
+    <string name="duplicate_reason_name">姓名相同</string>
+    <string name="duplicate_reason_phone">电话号码相同</string>
+
+    <!-- Audit UX Additions -->
+    <string name="choose_address_for">为 %1$s 选择地址</string>
+    <string name="select_contact_to_update">选择要添加到的联系人</string>
+    <string name="insert_or_edit_title">保存联系人</string>
+    <string name="insert_or_edit_message">要新建联系人，还是将信息添加到现有联系人？</string>
+    <string name="add_to_existing_contact">添加到现有联系人</string>
+    <string name="merge_confirm_title">合并这 %1$d 位联系人？</string>
+    <string name="merge_confirm_message">所有电话号码、邮箱、地址、备注和头像都将被保留。</string>
+    <string name="merge_confirm_action">确认合并</string>
+    <string name="vcard_import_preview_title">导入联系人 (.vcf)</string>
+    <string name="vcard_import_preview_count">在文件中发现 %1$d 位联系人：</string>
+    <string name="vcard_import_more_count">……以及其他 %1$d 位</string>
+    <string name="vcard_import_skip_duplicates">跳过已存在的重复联系人（发现 %1$d 位）</string>
+    <string name="vcard_import_action">导入</string>
+    <string name="vcard_imported_with_skipped">已导入 %1$d 位联系人（已跳过 %2$d 位重复）</string>
+    <string name="vcard_all_duplicates_skipped">全部 %1$d 位联系人已存在，未重复导入</string>
+    <string name="type_custom">自定义…</string>
+    <string name="custom_label_title">自定义标签</string>
+    <string name="custom_label_hint">输入标签名称</string>
+    <string name="set_as_default">设为默认</string>
+    <string name="label_anniversary">纪念日</string>
+    <string name="editor_anniversary">纪念日</string>
+    <string name="editor_pick_anniversary">设置纪念日</string>
+    <string name="editor_omit_year">不包含年份</string>
+    <string name="photo_picker_title">设置头像</string>
+    <string name="photo_take_camera">拍照</string>
+    <string name="photo_choose_gallery">从相册选择</string>
+    <string name="filter_starred_only">已收藏</string>
+    <string name="filter_phones_only">仅含号码</string>
+    <string name="toggle_starred_filter">筛选收藏联系人</string>
+</resources>
