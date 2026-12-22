@@ -1,0 +1,1411 @@
+/*
+ * Copyright (C) 2026 The AviumUI Project
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package org.avium.contacts.ui.screens
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.ContactsContract.CommonDataKinds.Email
+import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.provider.ContactsContract.CommonDataKinds.StructuredPostal
+import android.provider.MediaStore
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Cake
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.launch
+import org.avium.contacts.R
+import org.avium.contacts.data.AddressEntry
+import org.avium.contacts.data.ContactAccount
+import org.avium.contacts.data.ContactDraft
+import org.avium.contacts.data.ContactGroup
+import org.avium.contacts.data.EmailEntry
+import org.avium.contacts.data.PhoneEntry
+import org.avium.contacts.ui.components.ContactAvatar
+import org.avium.contacts.ui.components.ExpressiveCircleIconButton
+import org.avium.contacts.ui.components.ExpressivePressSurface
+import org.avium.contacts.ui.components.ExpressiveSegmentedItemSurface
+import org.avium.contacts.ui.components.addressTypeLabel
+import org.avium.contacts.ui.components.emailTypeLabel
+import org.avium.contacts.ui.components.phoneTypeLabel
+import org.avium.contacts.ui.components.rememberContactsResponsiveSpec
+
+private enum class NameFieldSlot {
+    PREFIX,
+    FAMILY,
+    MIDDLE,
+    GIVEN,
+    SUFFIX,
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun ContactEditorScreen(
+    initialDraft: ContactDraft,
+    draft: ContactDraft,
+    onDraftChange: (ContactDraft) -> Unit,
+    accounts: List<ContactAccount>,
+    groups: List<ContactGroup>,
+    isSaving: Boolean,
+    onSave: (ContactDraft) -> Unit,
+    onCancel: () -> Unit,
+    onCreateGroup: (String, String?, String?, (Long) -> Unit) -> Unit,
+    onCompressPhoto: suspend (Uri) -> ByteArray?,
+    onShowMessage: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val cs = MaterialTheme.colorScheme
+    val spec = rememberContactsResponsiveSpec()
+    val density = LocalDensity.current
+    val haptic = LocalHapticFeedback.current
+    val coroutineScope = rememberCoroutineScope()
+    val latestDraft by rememberUpdatedState(draft)
+    val latestOnDraftChange by rememberUpdatedState(onDraftChange)
+
+    val stackFieldControls = spec.isNarrow || density.fontScale >= 1.25f
+    val fieldInnerHPad = if (spec.isNarrow) 12.dp else 16.dp
+    val avatarOuterSize = if (spec.isCompactHeight) 88.dp else 112.dp
+    val avatarInnerSize = if (spec.isCompactHeight) 80.dp else 104.dp
+
+    val isCjkLocale = remember {
+        Locale.getDefault().language in setOf("zh", "ja", "ko")
+    }
+    var showMoreNameFields by remember(initialDraft) {
+        mutableStateOf(
+            initialDraft.prefix.isNotBlank() ||
+                initialDraft.middleName.isNotBlank() ||
+                initialDraft.suffix.isNotBlank(),
+        )
+    }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+    var showBirthdayPicker by remember { mutableStateOf(false) }
+    var showNewLabelDialog by remember { mutableStateOf(false) }
+    var accountMenuExpanded by remember { mutableStateOf(false) }
+
+    val isDirty = draft != initialDraft
+
+    fun requestExit() {
+        if (isDirty && !isSaving) {
+            showDiscardDialog = true
+        } else {
+            onCancel()
+        }
+    }
+
+    BackHandler(enabled = true) {
+        if (!isSaving) requestExit()
+    }
+
+    fun handlePickedPhoto(uri: Uri?) {
+        if (uri == null) return
+        coroutineScope.launch {
+            val compressed = onCompressPhoto(uri)
+            if (compressed != null) {
+                latestOnDraftChange(latestDraft.copy(photoBytes = compressed, photoChanged = true))
+            } else {
+                onShowMessage(context.getString(R.string.photo_load_failed))
+            }
+        }
+    }
+
+    val pickVisualMediaLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = ::handlePickedPhoto,
+    )
+    val getContentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+        onResult = ::handlePickedPhoto,
+    )
+    val galleryPickLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            handlePickedPhoto(result.data?.data)
+        }
+    }
+
+    fun launchPhotoPicker() {
+        val canUseSystemPhotoPicker = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(context) &&
+            Intent(MediaStore.ACTION_PICK_IMAGES).resolveActivity(context.packageManager) != null
+
+        val launched = if (canUseSystemPhotoPicker) {
+            runCatching {
+                pickVisualMediaLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            }.isSuccess
+        } else {
+            false
+        }
+        if (!launched) {
+            val getContentOk = runCatching { getContentLauncher.launch("image/*") }.isSuccess
+            if (!getContentOk) {
+                val pickIntent = Intent(
+                    Intent.ACTION_PICK,
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                ).apply {
+                    type = "image/*"
+                }
+                runCatching { galleryPickLauncher.launch(pickIntent) }.onFailure {
+                    onShowMessage(context.getString(R.string.no_app_available))
+                }
+            }
+        }
+    }
+
+    Surface(
+        color = cs.surface,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        Box(
+            contentAlignment = Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .displayCutoutPadding()
+                .navigationBarsPadding()
+                .imePadding(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 680.dp)
+                    .fillMaxSize(),
+            ) {
+                // Expressive Editor Top Bar with morphing close button & tactile 24dp pill Save button
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = spec.horizontalPadding,
+                            vertical = if (spec.isCompactHeight) 6.dp else 10.dp,
+                        ),
+                ) {
+                    ExpressiveCircleIconButton(
+                        icon = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.cancel),
+                        onClick = { requestExit() },
+                        enabled = !isSaving,
+                        size = if (spec.isNarrow) 38.dp else 40.dp,
+                        iconSize = 21.dp,
+                        containerColor = cs.surfaceContainerHigh,
+                        contentColor = cs.onSurface,
+                    )
+                    Text(
+                        text = stringResource(
+                            if (draft.isEditing) R.string.edit_contact else R.string.create_contact,
+                        ),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    ExpressivePressSurface(
+                        onClick = { onSave(draft) },
+                        enabled = !isSaving,
+                        shape = RoundedCornerShape(24.dp),
+                        color = cs.primary,
+                        contentColor = cs.onPrimary,
+                        pressedScale = 0.93f,
+                        modifier = Modifier.height(if (spec.isNarrow) 38.dp else 40.dp),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.padding(horizontal = if (spec.isNarrow) 16.dp else 20.dp),
+                        ) {
+                            if (isSaving) {
+                                CircularProgressIndicator(
+                                    color = cs.onPrimary,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            } else {
+                                Text(
+                                    text = stringResource(R.string.save),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Scrollable form body with MD3E segmented field groups
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = spec.horizontalPadding, vertical = 8.dp),
+                ) {
+                    // Avatar Picker Section
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = if (spec.isCompactHeight) 4.dp else 8.dp),
+                    ) {
+                        val avatarInteraction = remember { MutableInteractionSource() }
+                        val avatarPressed by avatarInteraction.collectIsPressedAsState()
+                        val avatarScale by animateFloatAsState(
+                            targetValue = if (avatarPressed) 0.93f else 1f,
+                            animationSpec = spring(dampingRatio = 0.56f, stiffness = 540f),
+                            label = "editor_avatar_scale",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(avatarOuterSize)
+                                .graphicsLayer {
+                                    scaleX = avatarScale
+                                    scaleY = avatarScale
+                                }
+                                .clip(CircleShape)
+                                .clickable(
+                                    interactionSource = avatarInteraction,
+                                    indication = ripple(bounded = true),
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        launchPhotoPicker()
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ContactAvatar(
+                                contactId = if (draft.photoChanged) null else draft.contactId,
+                                displayName = draft.buildDisplayName(),
+                                photoBytes = draft.photoBytes,
+                                size = avatarInnerSize,
+                                preferHighRes = true,
+                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = cs.primaryContainer,
+                                border = BorderStroke(2.dp, cs.surface),
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(4.dp)
+                                    .size(32.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CameraAlt,
+                                        contentDescription = stringResource(R.string.editor_change_photo),
+                                        tint = cs.onPrimaryContainer,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            ExpressivePressSurface(
+                                onClick = ::launchPhotoPicker,
+                                shape = RoundedCornerShape(20.dp),
+                                color = cs.secondaryContainer,
+                                contentColor = cs.onSecondaryContainer,
+                                pressedScale = 0.94f,
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        if (draft.photoBytes != null) {
+                                            R.string.editor_change_photo
+                                        } else {
+                                            R.string.editor_add_photo
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                )
+                            }
+                            if (draft.photoBytes != null) {
+                                TextButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onDraftChange(draft.copy(photoBytes = null, photoChanged = true))
+                                    },
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.editor_remove_photo),
+                                        color = cs.error,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Account Selector (only for new contacts when accounts exist)
+                    if (!draft.isEditing && accounts.isNotEmpty()) {
+                        val selectedAcc = accounts.firstOrNull {
+                            it.name == draft.accountName && it.type == draft.accountType
+                        } ?: accounts.first()
+                        Box {
+                            ExpressiveSegmentedItemSurface(
+                                index = 0,
+                                count = 1,
+                                onClick = { accountMenuExpanded = true },
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = fieldInnerHPad, vertical = 14.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AccountCircle,
+                                        contentDescription = null,
+                                        tint = cs.primary,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(R.string.editor_save_to_account),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = cs.onSurfaceVariant,
+                                        )
+                                        Text(
+                                            text = selectedAcc.displayName,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = cs.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        imageVector = Icons.Rounded.ExpandMore,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            DropdownMenu(
+                                expanded = accountMenuExpanded,
+                                onDismissRequest = { accountMenuExpanded = false },
+                            ) {
+                                accounts.forEach { acc ->
+                                    DropdownMenuItem(
+                                        text = { Text(acc.displayName) },
+                                        onClick = {
+                                            accountMenuExpanded = false
+                                            val compatibleGroupIds = groups
+                                                .filter { it.accountName == acc.name && it.accountType == acc.type }
+                                                .map { it.id }
+                                                .toSet()
+                                            onDraftChange(
+                                                draft.copy(
+                                                    accountName = acc.name,
+                                                    accountType = acc.type,
+                                                    selectedGroupIds = draft.selectedGroupIds.intersect(compatibleGroupIds),
+                                                ),
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Name Segmented Group (CJK locales show Family name before Given name)
+                    val visibleNameSlots = remember(showMoreNameFields, isCjkLocale) {
+                        buildList {
+                            if (showMoreNameFields) add(NameFieldSlot.PREFIX)
+                            if (isCjkLocale) {
+                                add(NameFieldSlot.FAMILY)
+                                if (showMoreNameFields) add(NameFieldSlot.MIDDLE)
+                                add(NameFieldSlot.GIVEN)
+                            } else {
+                                add(NameFieldSlot.GIVEN)
+                                if (showMoreNameFields) add(NameFieldSlot.MIDDLE)
+                                add(NameFieldSlot.FAMILY)
+                            }
+                            if (showMoreNameFields) add(NameFieldSlot.SUFFIX)
+                        }
+                    }
+                    val nameSegmentCount = visibleNameSlots.size + 1
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.editor_section_name),
+                            icon = Icons.Rounded.Person,
+                        )
+                        visibleNameSlots.forEachIndexed { idx, slot ->
+                            ExpressiveSegmentedItemSurface(
+                                index = idx,
+                                count = nameSegmentCount,
+                            ) {
+                                Box(modifier = Modifier.padding(horizontal = fieldInnerHPad, vertical = 10.dp)) {
+                                    when (slot) {
+                                        NameFieldSlot.PREFIX -> OutlinedTextField(
+                                            value = draft.prefix,
+                                            onValueChange = { onDraftChange(draft.copy(prefix = it)) },
+                                            label = { Text(stringResource(R.string.editor_prefix)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        NameFieldSlot.FAMILY -> OutlinedTextField(
+                                            value = draft.familyName,
+                                            onValueChange = { onDraftChange(draft.copy(familyName = it)) },
+                                            label = { Text(stringResource(R.string.editor_last_name)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        NameFieldSlot.MIDDLE -> OutlinedTextField(
+                                            value = draft.middleName,
+                                            onValueChange = { onDraftChange(draft.copy(middleName = it)) },
+                                            label = { Text(stringResource(R.string.editor_middle_name)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        NameFieldSlot.GIVEN -> OutlinedTextField(
+                                            value = draft.givenName,
+                                            onValueChange = { onDraftChange(draft.copy(givenName = it)) },
+                                            label = { Text(stringResource(R.string.editor_first_name)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        NameFieldSlot.SUFFIX -> OutlinedTextField(
+                                            value = draft.suffix,
+                                            onValueChange = { onDraftChange(draft.copy(suffix = it)) },
+                                            label = { Text(stringResource(R.string.editor_suffix)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        ExpressiveSegmentedItemSurface(
+                            index = visibleNameSlots.size,
+                            count = nameSegmentCount,
+                            onClick = { showMoreNameFields = !showMoreNameFields },
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = fieldInnerHPad, vertical = 13.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (showMoreNameFields) {
+                                        Icons.Rounded.ExpandLess
+                                    } else {
+                                        Icons.Rounded.ExpandMore
+                                    },
+                                    contentDescription = null,
+                                    tint = cs.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(
+                                        if (showMoreNameFields) {
+                                            R.string.editor_fewer_name_fields
+                                        } else {
+                                            R.string.editor_more_name_fields
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = cs.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+
+                    // Phones Segmented Group (stacks type/remove below text field on narrow / large font scale)
+                    val phoneTypes = listOf(
+                        Phone.TYPE_MOBILE,
+                        Phone.TYPE_HOME,
+                        Phone.TYPE_WORK,
+                        Phone.TYPE_MAIN,
+                        Phone.TYPE_OTHER,
+                    )
+                    val phoneSegmentCount = draft.phones.size + 1
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.editor_phone_number),
+                            icon = Icons.Rounded.Phone,
+                        )
+                        draft.phones.forEachIndexed { index, entry ->
+                            val showRemove = draft.phones.size > 1 || entry.number.isNotEmpty()
+                            ExpressiveSegmentedItemSurface(
+                                index = index,
+                                count = phoneSegmentCount,
+                            ) {
+                                AdaptiveTypedFieldRow(
+                                    stacked = stackFieldControls,
+                                    horizontalPadding = fieldInnerHPad,
+                                    field = { fieldModifier ->
+                                        OutlinedTextField(
+                                            value = entry.number,
+                                            onValueChange = { newValue ->
+                                                val updated = draft.phones.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    number = newValue,
+                                                )
+                                                onDraftChange(draft.copy(phones = updated))
+                                            },
+                                            label = { Text(stringResource(R.string.editor_phone_number)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                            modifier = fieldModifier,
+                                        )
+                                    },
+                                    typeChip = {
+                                        TypeDropdownChip(
+                                            label = phoneTypeLabel(entry.type, entry.customLabel),
+                                            options = phoneTypes.map { t -> t to phoneTypeLabel(t) },
+                                            onSelect = { newType ->
+                                                val updated = draft.phones.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    type = newType,
+                                                    customLabel = null,
+                                                )
+                                                onDraftChange(draft.copy(phones = updated))
+                                            },
+                                        )
+                                    },
+                                    removeButton = if (showRemove) {
+                                        {
+                                            ExpressiveCircleIconButton(
+                                                icon = Icons.Rounded.RemoveCircleOutline,
+                                                contentDescription = stringResource(R.string.delete),
+                                                onClick = {
+                                                    val updated = draft.phones.toMutableList()
+                                                    if (updated.size > 1) {
+                                                        updated.removeAt(index)
+                                                    } else {
+                                                        updated[0] = entry.copy(number = "")
+                                                    }
+                                                    onDraftChange(draft.copy(phones = updated))
+                                                },
+                                                size = 36.dp,
+                                                iconSize = 20.dp,
+                                                containerColor = Color.Transparent,
+                                                contentColor = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                )
+                            }
+                        }
+
+                        SegmentedAddRow(
+                            index = draft.phones.size,
+                            count = phoneSegmentCount,
+                            label = stringResource(R.string.editor_add_phone),
+                            onClick = {
+                                onDraftChange(draft.copy(phones = draft.phones + PhoneEntry(number = "")))
+                            },
+                        )
+                    }
+
+                    // Emails Segmented Group
+                    val emailTypes = listOf(Email.TYPE_HOME, Email.TYPE_WORK, Email.TYPE_OTHER)
+                    val emailSegmentCount = draft.emails.size + 1
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.editor_email_address),
+                            icon = Icons.Rounded.Email,
+                        )
+                        draft.emails.forEachIndexed { index, entry ->
+                            val showRemove = draft.emails.size > 1 || entry.address.isNotEmpty()
+                            ExpressiveSegmentedItemSurface(
+                                index = index,
+                                count = emailSegmentCount,
+                            ) {
+                                AdaptiveTypedFieldRow(
+                                    stacked = stackFieldControls,
+                                    horizontalPadding = fieldInnerHPad,
+                                    field = { fieldModifier ->
+                                        OutlinedTextField(
+                                            value = entry.address,
+                                            onValueChange = { newValue ->
+                                                val updated = draft.emails.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    address = newValue,
+                                                )
+                                                onDraftChange(draft.copy(emails = updated))
+                                            },
+                                            label = { Text(stringResource(R.string.editor_email_address)) },
+                                            singleLine = true,
+                                            shape = RoundedCornerShape(16.dp),
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                                            modifier = fieldModifier,
+                                        )
+                                    },
+                                    typeChip = {
+                                        TypeDropdownChip(
+                                            label = emailTypeLabel(entry.type, entry.customLabel),
+                                            options = emailTypes.map { t -> t to emailTypeLabel(t) },
+                                            onSelect = { newType ->
+                                                val updated = draft.emails.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    type = newType,
+                                                    customLabel = null,
+                                                )
+                                                onDraftChange(draft.copy(emails = updated))
+                                            },
+                                        )
+                                    },
+                                    removeButton = if (showRemove) {
+                                        {
+                                            ExpressiveCircleIconButton(
+                                                icon = Icons.Rounded.RemoveCircleOutline,
+                                                contentDescription = stringResource(R.string.delete),
+                                                onClick = {
+                                                    val updated = draft.emails.toMutableList()
+                                                    if (updated.size > 1) {
+                                                        updated.removeAt(index)
+                                                    } else {
+                                                        updated[0] = entry.copy(address = "")
+                                                    }
+                                                    onDraftChange(draft.copy(emails = updated))
+                                                },
+                                                size = 36.dp,
+                                                iconSize = 20.dp,
+                                                containerColor = Color.Transparent,
+                                                contentColor = cs.onSurfaceVariant,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                )
+                            }
+                        }
+
+                        SegmentedAddRow(
+                            index = draft.emails.size,
+                            count = emailSegmentCount,
+                            label = stringResource(R.string.editor_add_email),
+                            onClick = {
+                                onDraftChange(draft.copy(emails = draft.emails + EmailEntry(address = "")))
+                            },
+                        )
+                    }
+
+                    // Work Segmented Group
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.label_organization),
+                            icon = Icons.Rounded.Business,
+                        )
+                        ExpressiveSegmentedItemSurface(index = 0, count = 2) {
+                            Box(modifier = Modifier.padding(horizontal = fieldInnerHPad, vertical = 10.dp)) {
+                                OutlinedTextField(
+                                    value = draft.company,
+                                    onValueChange = { onDraftChange(draft.copy(company = it)) },
+                                    label = { Text(stringResource(R.string.editor_company)) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(16.dp),
+                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                        ExpressiveSegmentedItemSurface(index = 1, count = 2) {
+                            Box(modifier = Modifier.padding(horizontal = fieldInnerHPad, vertical = 10.dp)) {
+                                OutlinedTextField(
+                                    value = draft.title,
+                                    onValueChange = { onDraftChange(draft.copy(title = it)) },
+                                    label = { Text(stringResource(R.string.editor_job_title)) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(16.dp),
+                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                    }
+
+                    // Address & Website Segmented Group
+                    val addressTypes = listOf(
+                        StructuredPostal.TYPE_HOME,
+                        StructuredPostal.TYPE_WORK,
+                        StructuredPostal.TYPE_OTHER,
+                    )
+                    val addressSegmentCount = draft.addresses.size + 2
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.editor_address),
+                            icon = Icons.Rounded.LocationOn,
+                        )
+                        draft.addresses.forEachIndexed { index, entry ->
+                            ExpressiveSegmentedItemSurface(
+                                index = index,
+                                count = addressSegmentCount,
+                            ) {
+                                AdaptiveTypedFieldRow(
+                                    stacked = stackFieldControls,
+                                    horizontalPadding = fieldInnerHPad,
+                                    field = { fieldModifier ->
+                                        OutlinedTextField(
+                                            value = entry.formattedAddress,
+                                            onValueChange = { newValue ->
+                                                val updated = draft.addresses.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    formattedAddress = newValue,
+                                                )
+                                                onDraftChange(draft.copy(addresses = updated))
+                                            },
+                                            label = { Text(stringResource(R.string.editor_address)) },
+                                            maxLines = 3,
+                                            shape = RoundedCornerShape(16.dp),
+                                            modifier = fieldModifier,
+                                        )
+                                    },
+                                    typeChip = {
+                                        TypeDropdownChip(
+                                            label = addressTypeLabel(entry.type, entry.customLabel),
+                                            options = addressTypes.map { t -> t to addressTypeLabel(t) },
+                                            onSelect = { newType ->
+                                                val updated = draft.addresses.toMutableList()
+                                                val isForeignRow = entry.rawContactId != null && entry.rawContactId != draft.rawContactId
+                                                updated[index] = entry.copy(
+                                                    dataId = if (isForeignRow) null else entry.dataId,
+                                                    rawContactId = if (isForeignRow) null else entry.rawContactId,
+                                                    type = newType,
+                                                    customLabel = null,
+                                                )
+                                                onDraftChange(draft.copy(addresses = updated))
+                                            },
+                                        )
+                                    },
+                                    removeButton = {
+                                        ExpressiveCircleIconButton(
+                                            icon = Icons.Rounded.RemoveCircleOutline,
+                                            contentDescription = stringResource(R.string.delete),
+                                            onClick = {
+                                                val updated = draft.addresses.toMutableList()
+                                                updated.removeAt(index)
+                                                onDraftChange(draft.copy(addresses = updated))
+                                            },
+                                            size = 36.dp,
+                                            iconSize = 20.dp,
+                                            containerColor = Color.Transparent,
+                                            contentColor = cs.onSurfaceVariant,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        SegmentedAddRow(
+                            index = draft.addresses.size,
+                            count = addressSegmentCount,
+                            label = stringResource(R.string.editor_add_address),
+                            onClick = {
+                                onDraftChange(
+                                    draft.copy(
+                                        addresses = draft.addresses + AddressEntry(formattedAddress = ""),
+                                    ),
+                                )
+                            },
+                        )
+
+                        ExpressiveSegmentedItemSurface(
+                            index = draft.addresses.size + 1,
+                            count = addressSegmentCount,
+                        ) {
+                            Box(modifier = Modifier.padding(horizontal = fieldInnerHPad, vertical = 10.dp)) {
+                                OutlinedTextField(
+                                    value = draft.website,
+                                    onValueChange = { onDraftChange(draft.copy(website = it)) },
+                                    label = { Text(stringResource(R.string.editor_website)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Language, contentDescription = null) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(16.dp),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                    }
+
+                    // Birthday & Notes Segmented Group
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.section_about_notes),
+                            icon = Icons.Rounded.Notes,
+                        )
+                        ExpressiveSegmentedItemSurface(
+                            index = 0,
+                            count = 2,
+                            onClick = { showBirthdayPicker = true },
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = fieldInnerHPad, vertical = 14.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Cake,
+                                    contentDescription = null,
+                                    tint = cs.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.editor_birthday),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = draft.birthday.ifBlank { stringResource(R.string.editor_pick_birthday) },
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = if (draft.birthday.isNotBlank()) cs.onSurface else cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (draft.birthday.isNotBlank()) {
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    ExpressiveCircleIconButton(
+                                        icon = Icons.Rounded.Close,
+                                        contentDescription = stringResource(R.string.clear),
+                                        onClick = { onDraftChange(draft.copy(birthday = "")) },
+                                        size = 32.dp,
+                                        iconSize = 18.dp,
+                                        containerColor = cs.surfaceContainerHigh,
+                                        contentColor = cs.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+
+                        ExpressiveSegmentedItemSurface(index = 1, count = 2) {
+                            Box(modifier = Modifier.padding(horizontal = fieldInnerHPad, vertical = 10.dp)) {
+                                OutlinedTextField(
+                                    value = draft.notes,
+                                    onValueChange = { onDraftChange(draft.copy(notes = it)) },
+                                    label = { Text(stringResource(R.string.editor_notes)) },
+                                    minLines = 3,
+                                    maxLines = 6,
+                                    shape = RoundedCornerShape(16.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                    }
+
+                    // Labels Segmented Group (scoped to contact's account)
+                    val accountGroups = remember(groups, draft.accountName, draft.accountType, draft.selectedGroupIds) {
+                        groups.filter { group ->
+                            val sameAccount = group.accountName == draft.accountName && group.accountType == draft.accountType
+                            sameAccount && (!group.readOnly || group.id in draft.selectedGroupIds)
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        EditorSectionHeader(
+                            title = stringResource(R.string.label_groups),
+                            icon = Icons.AutoMirrored.Rounded.Label,
+                        )
+                        ExpressiveSegmentedItemSurface(index = 0, count = 1) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = fieldInnerHPad, vertical = 14.dp),
+                            ) {
+                                accountGroups.forEach { group ->
+                                    val selected = group.id in draft.selectedGroupIds
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            val next = if (selected) {
+                                                draft.selectedGroupIds - group.id
+                                            } else {
+                                                draft.selectedGroupIds + group.id
+                                            }
+                                            onDraftChange(draft.copy(selectedGroupIds = next))
+                                        },
+                                        label = {
+                                            Text(
+                                                text = group.title,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                        leadingIcon = if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    )
+                                }
+
+                                FilterChip(
+                                    selected = false,
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        showNewLabelDialog = true
+                                    },
+                                    label = {
+                                        Text(
+                                            text = stringResource(R.string.new_label),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
+        }
+    }
+
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            title = { Text(stringResource(R.string.editor_discard_title)) },
+            text = { Text(stringResource(R.string.editor_discard_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        showDiscardDialog = false
+                        onCancel()
+                    },
+                ) {
+                    Text(stringResource(R.string.discard), color = cs.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDiscardDialog = false }) {
+                    Text(stringResource(R.string.keep_editing))
+                }
+            },
+        )
+    }
+
+    if (showBirthdayPicker) {
+        val initialMillis = remember(draft.birthday) {
+            runCatching {
+                val raw = draft.birthday.trim()
+                val normalized = if (raw.startsWith("--") && raw.length == 7) {
+                    "${LocalDate.now().year}-${raw.substring(2)}"
+                } else {
+                    raw
+                }
+                LocalDate.parse(normalized, DateTimeFormatter.ISO_LOCAL_DATE)
+                    .atStartOfDay(ZoneOffset.UTC)
+                    .toInstant()
+                    .toEpochMilli()
+            }.getOrNull()
+        }
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+        DatePickerDialog(
+            onDismissRequest = { showBirthdayPicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            val formatted = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                                .format(DateTimeFormatter.ISO_LOCAL_DATE)
+                            onDraftChange(draft.copy(birthday = formatted))
+                        }
+                        showBirthdayPicker = false
+                    },
+                ) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBirthdayPicker = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    if (showNewLabelDialog) {
+        CreateLabelDialog(
+            onDismiss = { showNewLabelDialog = false },
+            onCreate = { title ->
+                showNewLabelDialog = false
+                onCreateGroup(title, latestDraft.accountName, latestDraft.accountType) { newGroupId ->
+                    latestOnDraftChange(
+                        latestDraft.copy(selectedGroupIds = latestDraft.selectedGroupIds + newGroupId),
+                    )
+                }
+            },
+        )
+    }
+}
+
+/**
+ * Adaptive field + type chip + remove button layout:
+ * stacks controls cleanly below the text field on narrow (<360dp) screens or large font scales
+ * so the OutlinedTextField is never crushed.
+ */
+@Composable
+private fun AdaptiveTypedFieldRow(
+    stacked: Boolean,
+    horizontalPadding: androidx.compose.ui.unit.Dp,
+    field: @Composable (Modifier) -> Unit,
+    typeChip: @Composable () -> Unit,
+    removeButton: (@Composable () -> Unit)?,
+) {
+    if (stacked) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding, vertical = 10.dp),
+        ) {
+            field(Modifier.fillMaxWidth())
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                typeChip()
+                if (removeButton != null) {
+                    removeButton()
+                }
+            }
+        }
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding, vertical = 10.dp),
+        ) {
+            field(Modifier.weight(1f))
+            typeChip()
+            if (removeButton != null) {
+                removeButton()
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditorSectionHeader(
+    title: String,
+    icon: ImageVector,
+) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = cs.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = cs.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SegmentedAddRow(
+    index: Int,
+    count: Int,
+    label: String,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    ExpressiveSegmentedItemSurface(
+        index = index,
+        count = count,
+        onClick = onClick,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Add,
+                contentDescription = null,
+                tint = cs.primary,
+                modifier = Modifier.size(19.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = cs.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TypeDropdownChip(
+    label: String,
+    options: List<Pair<Int, String>>,
+    onSelect: (Int) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        ExpressivePressSurface(
+            onClick = { expanded = true },
+            shape = RoundedCornerShape(14.dp),
+            color = cs.secondaryContainer,
+            contentColor = cs.onSecondaryContainer,
+            pressedScale = 0.93f,
+            modifier = Modifier.widthIn(max = 120.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = cs.onSecondaryContainer,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = cs.onSecondaryContainer,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            options.forEach { (typeId, optionLabel) ->
+                DropdownMenuItem(
+                    text = { Text(optionLabel) },
+                    onClick = {
+                        expanded = false
+                        onSelect(typeId)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CreateLabelDialog(
+    onDismiss: () -> Unit,
+    onCreate: (String) -> Unit,
+) {
+    var text by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        title = { Text(stringResource(R.string.new_label)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.label_name_hint)) },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val trimmed = text.trim()
+                    if (trimmed.isNotEmpty()) onCreate(trimmed)
+                },
+                enabled = text.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.create_label))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
+}
