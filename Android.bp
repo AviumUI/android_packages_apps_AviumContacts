@@ -1,0 +1,79 @@
+//
+// Copyright (C) 2026 The AviumUI Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_app {
+    name: "AviumContacts",
+
+    srcs: ["src/main/java/**/*.kt"],
+    resource_dirs: ["src/main/res"],
+    manifest: "src/main/AndroidManifest.xml",
+
+    sdk_version: "current",
+    min_sdk_version: "31",
+    product_specific: true,
+
+    overrides: ["Contacts"],
+
+    required: [
+        "initial-package-stopped-states-org.avium.contacts",
+        "preinstalled-packages-org.avium.contacts",
+    ],
+
+    static_libs: [
+        "androidx.activity_activity",
+        "androidx.activity_activity-compose",
+        "androidx.activity_activity-ktx",
+        "androidx.compose.animation_animation",
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material3_material3",
+        "androidx.compose.material_material-icons-core",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-geometry",
+        "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-text",
+        "androidx.compose.ui_ui-unit",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "androidx.lifecycle_lifecycle-common",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.lifecycle_lifecycle-viewmodel",
+        "kotlin-stdlib",
+        "kotlinx_coroutines_android",
+    ],
+
+    optimize: {
+        enabled: true,
+        optimize: true,
+        shrink_resources: true,
+        proguard_flags_files: ["proguard-rules.pro"],
+    },
+}
+
+prebuilt_etc {
+    name: "preinstalled-packages-org.avium.contacts",
+    src: "preinstalled-packages-org.avium.contacts.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "initial-package-stopped-states-org.avium.contacts",
+    src: "initial-package-stopped-states-org.avium.contacts.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+    product_specific: true,
+}

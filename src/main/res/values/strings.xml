@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The AviumUI Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Contacts</string>
+
+    <!-- Search & Navigation -->
+    <string name="search_contacts_hint">Search contacts</string>
+    <string name="new_contact">New contact</string>
+    <string name="create_contact">Create contact</string>
+    <string name="edit_contact">Edit contact</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="share">Share</string>
+    <string name="back">Back</string>
+    <string name="more_options">More options</string>
+    <string name="clear">Clear</string>
+    <string name="confirm">Confirm</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+
+    <!-- Picker modes -->
+    <string name="select_contact">Select contact</string>
+    <string name="select_phone_number">Select phone number</string>
+    <string name="select_email">Select email</string>
+    <string name="choose_number_for">Choose a number for %1$s</string>
+    <string name="choose_email_for">Choose an email for %1$s</string>
+    <string name="no_phone_for_contact">This contact has no phone number</string>
+    <string name="no_email_for_contact">This contact has no email address</string>
+
+    <!-- Home Sections & Empty States -->
+    <string name="favorites">Favorites</string>
+    <string name="contacts_count">%1$d contacts</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="empty_contacts_title">No contacts yet</string>
+    <string name="empty_contacts_subtitle">Tap \"New contact\" or import a .vcf file to get started</string>
+    <string name="empty_search_title">No matching contacts</string>
+    <string name="empty_search_subtitle">Try searching a different name, phone number, email, or company</string>
+    <string name="unnamed_contact">(No name)</string>
+
+    <!-- Quick Actions -->
+    <string name="action_call">Call</string>
+    <string name="action_message">Message</string>
+    <string name="action_video">Video</string>
+    <string name="action_email">Email</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Remove from favorites</string>
+    <string name="action_share_vcard">Share vCard (.vcf)</string>
+    <string name="action_export_vcard">Export to .vcf</string>
+    <string name="action_copy">Copy</string>
+
+    <!-- Contact Detail Sections -->
+    <string name="section_contact_info">Contact info</string>
+    <string name="section_about_notes">About &amp; notes</string>
+    <string name="section_account_labels">Account &amp; labels</string>
+    <string name="label_default">Default</string>
+    <string name="label_website">Website</string>
+    <string name="label_birthday">Birthday</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_organization">Work</string>
+    <string name="label_saved_in">Saved to</string>
+    <string name="label_groups">Labels</string>
+    <string name="device_account">Device (Local)</string>
+    <string name="all_contacts">All contacts</string>
+
+    <!-- Phone / Email / Address Types -->
+    <string name="type_mobile">Mobile</string>
+    <string name="type_home">Home</string>
+    <string name="type_work">Work</string>
+    <string name="type_main">Main</string>
+    <string name="type_other">Other</string>
+    <string name="type_work_fax">Work fax</string>
+    <string name="type_home_fax">Home fax</string>
+    <string name="type_pager">Pager</string>
+
+    <!-- Editor -->
+    <string name="editor_section_name">Name</string>
+    <string name="editor_first_name">First name</string>
+    <string name="editor_last_name">Last name</string>
+    <string name="editor_middle_name">Middle name</string>
+    <string name="editor_prefix">Prefix</string>
+    <string name="editor_suffix">Suffix</string>
+    <string name="editor_more_name_fields">More name fields</string>
+    <string name="editor_fewer_name_fields">Fewer name fields</string>
+    <string name="editor_phone_number">Phone number</string>
+    <string name="editor_add_phone">Add phone</string>
+    <string name="editor_email_address">Email address</string>
+    <string name="editor_add_email">Add email</string>
+    <string name="editor_company">Company</string>
+    <string name="editor_job_title">Job title</string>
+    <string name="editor_address">Address</string>
+    <string name="editor_add_address">Add address</string>
+    <string name="editor_website">Website</string>
+    <string name="editor_birthday">Birthday</string>
+    <string name="editor_pick_birthday">Set birthday</string>
+    <string name="editor_notes">Notes</string>
+    <string name="editor_change_photo">Change photo</string>
+    <string name="editor_add_photo">Add photo</string>
+    <string name="editor_remove_photo">Remove photo</string>
+    <string name="editor_save_to_account">Save to</string>
+    <string name="editor_empty_warning">Please enter at least a name, phone, or email</string>
+    <string name="editor_discard_title">Discard changes?</string>
+    <string name="editor_discard_message">You have unsaved changes. Are you sure you want to leave?</string>
+
+    <!-- Accounts, Labels & Tools Sheet -->
+    <string name="sheet_title">Accounts &amp; Tools</string>
+    <string name="sheet_accounts">Accounts</string>
+    <string name="sheet_labels">Labels</string>
+    <string name="sheet_vcard_tools">Import &amp; Export (.vcf)</string>
+    <string name="new_label">New label</string>
+    <string name="label_name_hint">Label name</string>
+    <string name="create_label">Create</string>
+    <string name="delete_label">Delete label</string>
+    <string name="import_vcf">Import from .vcf file</string>
+    <string name="export_all_vcf">Export all contacts to .vcf</string>
+    <string name="share_all_vcf">Share all contacts (.vcf)</string>
+    <string name="export_selected_vcf">Export selected (.vcf)</string>
+    <string name="select_all">Select all</string>
+
+    <!-- Dialogs & Messages -->
+    <string name="delete_contact_title">Delete contact?</string>
+    <string name="delete_contact_message">\"%1$s\" will be permanently removed from your device and synced account.</string>
+    <string name="delete_contacts_title">Delete %1$d contacts?</string>
+    <string name="delete_contacts_message">The selected contacts will be permanently removed.</string>
+    <string name="copied_to_clipboard">Copied: %1$s</string>
+    <string name="contact_saved">Contact saved</string>
+    <string name="contact_save_failed">Failed to save contact</string>
+    <string name="contact_deleted">Contact deleted</string>
+    <string name="contacts_deleted">Deleted %1$d contacts</string>
+    <string name="vcard_imported">Imported %1$d contacts</string>
+    <string name="vcard_import_empty">No valid contacts found in .vcf file</string>
+    <string name="vcard_import_failed">Failed to import .vcf file</string>
+    <string name="vcard_exported">Exported %1$d contacts to .vcf</string>
+    <string name="vcard_export_failed">Failed to export .vcf file</string>
+    <string name="vcard_nothing_to_export">No contacts to export</string>
+    <string name="label_created">Label \"%1$s\" created</string>
+    <string name="label_deleted">Label deleted</string>
+    <string name="no_app_available">No app available to handle this action</string>
+
+    <!-- Permission Screen -->
+    <string name="permission_title">Access your contacts</string>
+    <string name="permission_subtitle">Avium Contacts needs permission to read and manage your contacts, favorites, labels, and vCard backups.</string>
+    <string name="permission_grant">Allow access</string>
+    <string name="permission_open_settings">Open app settings</string>
+</resources>

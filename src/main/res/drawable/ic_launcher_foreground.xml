@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Expressive rounded person card badge -->
+    <path
+        android:fillColor="#2B5EA7"
+        android:pathData="M54,28 C61.73,28 68,34.27 68,42 C68,49.73 61.73,56 54,56 C46.27,56 40,49.73 40,42 C40,34.27 46.27,28 54,28 Z" />
+    <path
+        android:fillColor="#1A4585"
+        android:pathData="M30,77 C30,66.5 40.75,60 54,60 C67.25,60 78,66.5 78,77 C78,79.21 76.21,81 74,81 L34,81 C31.79,81 30,79.21 30,77 Z" />
+</vector>
