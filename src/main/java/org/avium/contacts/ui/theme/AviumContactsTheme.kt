@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package org.avium.contacts.ui.theme
 
 import android.os.Build
@@ -45,6 +47,7 @@ private val FallbackLightColorScheme = lightColorScheme(
     onSurface = Color(0xFF181C24),
     surfaceVariant = Color(0xFFE0E2EC),
     onSurfaceVariant = Color(0xFF444854),
+    surfaceBright = Color(0xFFF8F9FF),
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF1F3FC),
     surfaceContainer = Color(0xFFEAEEF9),
@@ -77,6 +80,7 @@ private val FallbackDarkColorScheme = darkColorScheme(
     onSurface = Color(0xFFE2E4EC),
     surfaceVariant = Color(0xFF434753),
     onSurfaceVariant = Color(0xFFC3C7D4),
+    surfaceBright = Color(0xFF373B46),
     surfaceContainerLowest = Color(0xFF0C0E13),
     surfaceContainerLow = Color(0xFF191C22),
     surfaceContainer = Color(0xFF1D2027),
@@ -163,17 +167,41 @@ private val ExpressiveContactsTypography = Typography(
         lineHeight = 14.sp,
         fontFeatureSettings = "tnum",
     ),
+    headlineLargeEmphasized = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.4).sp,
+    ),
+    headlineMediumEmphasized = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.35).sp,
+    ),
     headlineSmallEmphasized = TextStyle(
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
         letterSpacing = (-0.3).sp,
     ),
+    titleLargeEmphasized = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.15).sp,
+    ),
     titleMediumEmphasized = TextStyle(
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
         letterSpacing = 0.sp,
+    ),
+    labelLargeEmphasized = TextStyle(
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp,
     ),
 )
 

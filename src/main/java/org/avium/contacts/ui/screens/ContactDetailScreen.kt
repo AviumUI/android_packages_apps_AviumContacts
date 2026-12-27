@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -61,10 +61,12 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -73,12 +75,16 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -133,7 +139,7 @@ private sealed interface DetailInfoItem {
     data class AnniversaryItem(val date: String) : DetailInfoItem
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ContactDetailScreen(
     detail: ContactDetail?,
@@ -160,11 +166,11 @@ fun ContactDetailScreen(
     var showQrCardDialog by remember { mutableStateOf(false) }
     var pendingQuickAction by remember { mutableStateOf<DetailQuickAction?>(null) }
 
-    Surface(
-        color = cs.surface,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        if (detail == null) {
+    if (detail == null) {
+        Surface(
+            color = cs.surfaceContainer,
+            modifier = Modifier.fillMaxSize(),
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -176,8 +182,9 @@ fun ContactDetailScreen(
                     ContainedLoadingIndicator()
                 }
             }
-            return@Surface
         }
+        return
+    }
 
         val displayName = detail.displayName.ifBlank {
             detail.primaryPhone?.number ?: detail.primaryEmail?.address ?: stringResource(R.string.unnamed_contact)
@@ -186,7 +193,7 @@ fun ContactDetailScreen(
         val primaryEmail = detail.primaryEmail?.address
 
         val starContainerColor by animateColorAsState(
-            targetValue = if (detail.starred) cs.primaryContainer else cs.surfaceContainerHigh,
+            targetValue = if (detail.starred) cs.primaryContainer else cs.surfaceContainerHighest,
             animationSpec = tween(200),
             label = "detail_star_bg",
         )
@@ -212,7 +219,7 @@ fun ContactDetailScreen(
             }
         }
 
-        val topBtnSize = if (spec.isNarrow) 38.dp else 40.dp
+        val topBtnSize = 40.dp
         val topActionGap = if (spec.isNarrow) 6.dp else 8.dp
         val heroRingSize = when {
             spec.isCompactHeight -> 86.dp
@@ -224,159 +231,177 @@ fun ContactDetailScreen(
             spec.isNarrow -> 98.dp
             else -> 114.dp
         }
+        val scrollState = rememberScrollState()
+        val showCollapsedTitle by remember(scrollState) {
+            derivedStateOf { scrollState.value > 220 }
+        }
+        val collapsedTitleAlpha by animateFloatAsState(
+            targetValue = if (showCollapsedTitle) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            label = "detail_collapsed_title_alpha",
+        )
 
-        Box(
-            contentAlignment = Alignment.TopCenter,
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .displayCutoutPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 720.dp)
-                    .fillMaxWidth(),
-            ) {
-                // Expressive top bar: Back + right actions where only Edit pill shrinks on tight widths,
-                // guaranteeing every circular button stays an exact 1:1 circle
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = spec.horizontalPadding,
-                            vertical = if (spec.isCompactHeight) 6.dp else 10.dp,
-                        ),
-                ) {
-                    ExpressiveCircleIconButton(
-                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                        onClick = onBack,
-                        size = topBtnSize,
-                        iconSize = 21.dp,
-                        containerColor = cs.surfaceContainerHigh,
-                        contentColor = cs.onSurface,
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(topActionGap, Alignment.End),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        FilledTonalButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onEdit(detail)
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                            contentPadding = PaddingValues(
-                                horizontal = if (spec.isNarrow) 12.dp else 16.dp,
-                                vertical = 0.dp,
-                            ),
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .height(topBtnSize),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = stringResource(R.string.edit),
-                                style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-
+        Scaffold(
+            containerColor = cs.surfaceContainer,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = cs.surfaceContainer,
+                        scrolledContainerColor = cs.surfaceContainer,
+                    ),
+                    navigationIcon = {
                         ExpressiveCircleIconButton(
-                            icon = if (detail.starred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                            contentDescription = stringResource(
-                                if (detail.starred) R.string.action_unfavorite else R.string.action_favorite,
-                            ),
-                            onClick = { onToggleStarred(detail.id, detail.starred) },
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.back),
+                            onClick = onBack,
                             size = topBtnSize,
-                            iconSize = 20.dp,
-                            containerColor = starContainerColor,
-                            contentColor = starContentColor,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = starPopScale
-                                scaleY = starPopScale
-                                clip = false
-                            },
-                        )
-
-                        ExpressiveCircleIconButton(
-                            icon = Icons.Rounded.Share,
-                            contentDescription = stringResource(R.string.action_share_vcard),
-                            onClick = { onShareVCard(detail) },
-                            size = topBtnSize,
-                            iconSize = 19.dp,
-                            containerColor = cs.surfaceContainerHigh,
+                            iconSize = 21.dp,
+                            containerColor = cs.surfaceContainerHighest,
                             contentColor = cs.onSurface,
+                            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
                         )
+                    },
+                    title = {
+                        Text(
+                            text = displayName,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.graphicsLayer { alpha = collapsedTitleAlpha },
+                        )
+                    },
+                    actions = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(topActionGap),
+                            modifier = Modifier.padding(end = 12.dp),
+                        ) {
+                            FilledTonalButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onEdit(detail)
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                contentPadding = PaddingValues(
+                                    horizontal = if (spec.isNarrow) 12.dp else 16.dp,
+                                    vertical = 0.dp,
+                                ),
+                                modifier = Modifier.height(topBtnSize),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text(
+                                    text = stringResource(R.string.edit),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
 
-                        Box {
                             ExpressiveCircleIconButton(
-                                icon = Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.more_options),
-                                onClick = { menuExpanded = true },
+                                icon = if (detail.starred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                                contentDescription = stringResource(
+                                    if (detail.starred) R.string.action_unfavorite else R.string.action_favorite,
+                                ),
+                                onClick = { onToggleStarred(detail.id, detail.starred) },
                                 size = topBtnSize,
                                 iconSize = 20.dp,
-                                containerColor = cs.surfaceContainerHigh,
+                                containerColor = starContainerColor,
+                                contentColor = starContentColor,
+                                modifier = Modifier.graphicsLayer {
+                                    scaleX = starPopScale
+                                    scaleY = starPopScale
+                                    clip = false
+                                },
+                            )
+
+                            ExpressiveCircleIconButton(
+                                icon = Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.action_share_vcard),
+                                onClick = { onShareVCard(detail) },
+                                size = topBtnSize,
+                                iconSize = 19.dp,
+                                containerColor = cs.surfaceContainerHighest,
                                 contentColor = cs.onSurface,
                             )
 
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false },
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.action_qr_card)) },
-                                    leadingIcon = { Icon(Icons.Rounded.QrCode2, contentDescription = null) },
-                                    onClick = {
-                                        menuExpanded = false
-                                        showQrCardDialog = true
-                                    },
+                            Box {
+                                ExpressiveCircleIconButton(
+                                    icon = Icons.Rounded.MoreVert,
+                                    contentDescription = stringResource(R.string.more_options),
+                                    onClick = { menuExpanded = true },
+                                    size = topBtnSize,
+                                    iconSize = 20.dp,
+                                    containerColor = cs.surfaceContainerHighest,
+                                    contentColor = cs.onSurface,
                                 )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.action_share_vcard)) },
-                                    leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onShareVCard(detail)
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.action_export_vcard)) },
-                                    leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onExportVCard(detail)
-                                    },
-                                )
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.delete), color = cs.error) },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = cs.error)
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        showDeleteDialog = true
-                                    },
-                                )
+
+                                DropdownMenu(
+                                    expanded = menuExpanded,
+                                    onDismissRequest = { menuExpanded = false },
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_qr_card)) },
+                                        leadingIcon = { Icon(Icons.Rounded.QrCode2, contentDescription = null) },
+                                        onClick = {
+                                            menuExpanded = false
+                                            showQrCardDialog = true
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_share_vcard)) },
+                                        leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
+                                        onClick = {
+                                            menuExpanded = false
+                                            onShareVCard(detail)
+                                        },
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.action_export_vcard)) },
+                                        leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null) },
+                                        onClick = {
+                                            menuExpanded = false
+                                            onExportVCard(detail)
+                                        },
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.delete), color = cs.error) },
+                                        leadingIcon = {
+                                            Icon(Icons.Rounded.Delete, contentDescription = null, tint = cs.error)
+                                        },
+                                        onClick = {
+                                            menuExpanded = false
+                                            showDeleteDialog = true
+                                        },
+                                    )
+                                }
                             }
                         }
-                    }
-                }
+                    },
+                )
+            },
+        ) { innerPadding ->
+            Box(
+                contentAlignment = Alignment.TopCenter,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .displayCutoutPadding()
+                    .verticalScroll(scrollState),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 720.dp)
+                        .fillMaxWidth()
+                        .padding(bottom = innerPadding.calculateBottomPadding()),
+                ) {
 
                 AnimatedVisibility(visible = isBusyVCard) {
                     LinearWavyProgressIndicator(
@@ -399,7 +424,7 @@ fun ContactDetailScreen(
                     val heroShape = CircleShape
                     Surface(
                         shape = heroShape,
-                        color = cs.surfaceContainerLow,
+                        color = cs.surfaceBright,
                         border = BorderStroke(3.dp, cs.primaryContainer.copy(alpha = 0.65f)),
                         modifier = Modifier.size(heroRingSize),
                     ) {
@@ -456,7 +481,7 @@ fun ContactDetailScreen(
                             },
                             shapes = ButtonDefaults.shapes(),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = cs.surfaceContainerHigh,
+                                containerColor = cs.surfaceContainerHighest,
                                 contentColor = cs.onSurface,
                             ),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
@@ -1056,7 +1081,8 @@ fun ContactDetailScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
+                }
             }
         }
 
@@ -1082,22 +1108,27 @@ fun ContactDetailScreen(
         if (showDeleteDialog) {
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
+                containerColor = cs.surfaceContainerHigh,
                 shape = RoundedCornerShape(28.dp),
                 title = { Text(stringResource(R.string.delete_contact_title)) },
                 text = { Text(stringResource(R.string.delete_contact_message, displayName)) },
                 confirmButton = {
-                    TextButton(
+                    Button(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             showDeleteDialog = false
                             onDelete(detail.id)
                         },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = cs.error,
+                            contentColor = cs.onError,
+                        ),
                     ) {
-                        Text(stringResource(R.string.delete), color = cs.error)
+                        Text(stringResource(R.string.delete))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDeleteDialog = false }) {
+                    OutlinedButton(onClick = { showDeleteDialog = false }) {
                         Text(stringResource(R.string.cancel))
                     }
                 },
@@ -1108,6 +1139,7 @@ fun ContactDetailScreen(
             val isEmail = action == DetailQuickAction.EMAIL
             AlertDialog(
                 onDismissRequest = { pendingQuickAction = null },
+                containerColor = cs.surfaceContainerHigh,
                 shape = RoundedCornerShape(28.dp),
                 title = {
                     Text(
@@ -1128,8 +1160,8 @@ fun ContactDetailScreen(
                                     index = idx,
                                     count = detail.emails.size,
                                     outerRadius = 20.dp,
-                                    innerRadius = 6.dp,
-                                    containerColor = cs.surfaceContainerHigh,
+                                    innerRadius = 4.dp,
+                                    containerColor = cs.surfaceBright,
                                     onClick = {
                                         pendingQuickAction = null
                                         ContactActions.sendEmail(context, email.address, onShowMessage)
@@ -1159,8 +1191,8 @@ fun ContactDetailScreen(
                                     index = idx,
                                     count = detail.phones.size,
                                     outerRadius = 20.dp,
-                                    innerRadius = 6.dp,
-                                    containerColor = cs.surfaceContainerHigh,
+                                    innerRadius = 4.dp,
+                                    containerColor = cs.surfaceBright,
                                     onClick = {
                                         pendingQuickAction = null
                                         when (action) {
@@ -1199,13 +1231,12 @@ fun ContactDetailScreen(
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { pendingQuickAction = null }) {
+                    OutlinedButton(onClick = { pendingQuickAction = null }) {
                         Text(stringResource(R.string.cancel))
                     }
                 },
             )
         }
-    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -1213,9 +1244,9 @@ fun ContactDetailScreen(
 private fun DetailSectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMediumEmphasized,
+        style = MaterialTheme.typography.labelLargeEmphasized,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 12.dp, bottom = 6.dp),
+        modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 8.dp),
     )
 }
 
@@ -1301,12 +1332,13 @@ private fun SegmentedInfoActionRow(
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onLongClick()
         },
+        modifier = Modifier.heightIn(min = 72.dp),
         shapes = ListItemDefaults.segmentedShapes(
             index = index.coerceIn(0, (count - 1).coerceAtLeast(0)),
             count = count.coerceAtLeast(1),
         ),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = cs.surfaceContainerLow,
+            containerColor = cs.surfaceBright,
             contentColor = cs.onSurface,
             leadingContentColor = cs.primary,
             supportingContentColor = cs.onSurfaceVariant,
@@ -1367,12 +1399,13 @@ private fun DetailManagementActionRow(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()
         },
+        modifier = Modifier.heightIn(min = 72.dp),
         shapes = ListItemDefaults.segmentedShapes(
             index = index.coerceIn(0, (count - 1).coerceAtLeast(0)),
             count = count.coerceAtLeast(1),
         ),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = cs.surfaceContainerLow,
+            containerColor = cs.surfaceBright,
             contentColor = textColor,
             leadingContentColor = tint,
             supportingContentColor = cs.onSurfaceVariant,
@@ -1436,6 +1469,7 @@ internal fun ContactQrBusinessCardDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1508,7 +1542,7 @@ internal fun ContactQrBusinessCardDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 enabled = qrBitmap != null,
                 onClick = {
                     qrBitmap?.let { onShareImage(it) }
@@ -1518,7 +1552,7 @@ internal fun ContactQrBusinessCardDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.action_close))
             }
         },
