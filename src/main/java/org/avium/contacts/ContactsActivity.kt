@@ -69,6 +69,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.toShape
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -655,7 +656,7 @@ private fun PermissionOnboardingScreen(
     val iconSize = if (spec.isCompactHeight) 36.dp else 46.dp
 
     Surface(
-        color = cs.surface,
+        color = cs.surfaceContainer,
         modifier = Modifier.fillMaxSize(),
     ) {
         Box(
@@ -740,6 +741,7 @@ private fun InsertOrEditChoiceDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.insert_or_edit_title)) },
         text = {
@@ -752,7 +754,7 @@ private fun InsertOrEditChoiceDialog(
                 if (previewSummary.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = cs.surfaceContainerHighest,
+                        color = cs.surfaceBright,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
@@ -771,8 +773,8 @@ private fun InsertOrEditChoiceDialog(
                         index = 0,
                         count = 2,
                         outerRadius = 20.dp,
-                        innerRadius = 6.dp,
-                        containerColor = cs.surfaceContainerHigh,
+                        innerRadius = 4.dp,
+                        containerColor = cs.surfaceBright,
                         onClick = onCreateNew,
                     ) {
                         Row(
@@ -794,8 +796,8 @@ private fun InsertOrEditChoiceDialog(
                         index = 1,
                         count = 2,
                         outerRadius = 20.dp,
-                        innerRadius = 6.dp,
-                        containerColor = cs.surfaceContainerHigh,
+                        innerRadius = 4.dp,
+                        containerColor = cs.surfaceBright,
                         onClick = onAddToExisting,
                     ) {
                         Row(
@@ -818,7 +820,7 @@ private fun InsertOrEditChoiceDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },
@@ -853,6 +855,7 @@ private fun VCardImportPreviewDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.vcard_import_preview_title)) },
         text = {
@@ -867,8 +870,8 @@ private fun VCardImportPreviewDialog(
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = cs.surfaceContainerHigh,
+                    shape = RoundedCornerShape(20.dp),
+                    color = cs.surfaceBright,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
@@ -950,14 +953,14 @@ private fun VCardImportPreviewDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = { onConfirm(selectedAccName, selectedAccType, skipDuplicates) },
             ) {
                 Text(stringResource(R.string.vcard_import_action))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

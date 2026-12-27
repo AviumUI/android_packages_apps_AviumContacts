@@ -37,10 +37,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -85,7 +83,11 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -103,6 +105,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -307,56 +310,43 @@ fun ContactEditorScreen(
         }
     }
 
-    Surface(
-        color = cs.surface,
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        Box(
-            contentAlignment = Alignment.TopCenter,
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .displayCutoutPadding()
-                .navigationBarsPadding()
-                .imePadding(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 680.dp)
-                    .fillMaxSize(),
-            ) {
-                // Expressive Editor Top Bar with morphing close button & tactile 24dp pill Save button
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = spec.horizontalPadding,
-                            vertical = if (spec.isCompactHeight) 6.dp else 10.dp,
-                        ),
-                ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
+    Scaffold(
+        containerColor = cs.surfaceContainer,
+        modifier = Modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            MediumFlexibleTopAppBar(
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = cs.surfaceContainer,
+                    scrolledContainerColor = cs.surfaceContainer,
+                ),
+                navigationIcon = {
                     ExpressiveCircleIconButton(
                         icon = Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.cancel),
                         onClick = { requestExit() },
                         enabled = !isSaving,
-                        size = if (spec.isNarrow) 38.dp else 40.dp,
+                        size = 40.dp,
                         iconSize = 21.dp,
-                        containerColor = cs.surfaceContainerHigh,
+                        containerColor = cs.surfaceContainerHighest,
                         contentColor = cs.onSurface,
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp),
                     )
+                },
+                title = {
                     Text(
                         text = stringResource(
                             if (draft.isEditing) R.string.edit_contact else R.string.create_contact,
                         ),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = cs.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
                     )
-
+                },
+                actions = {
                     Button(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -368,7 +358,9 @@ fun ContactEditorScreen(
                             horizontal = if (spec.isNarrow) 16.dp else 20.dp,
                             vertical = 0.dp,
                         ),
-                        modifier = Modifier.height(if (spec.isNarrow) 38.dp else 40.dp),
+                        modifier = Modifier
+                            .padding(end = 12.dp)
+                            .height(40.dp),
                     ) {
                         if (isSaving) {
                             LoadingIndicator(
@@ -384,8 +376,23 @@ fun ContactEditorScreen(
                             )
                         }
                     }
-                }
-
+                },
+            )
+        },
+    ) { innerPadding ->
+        Box(
+            contentAlignment = Alignment.TopCenter,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .displayCutoutPadding()
+                .imePadding(),
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 680.dp)
+                    .fillMaxSize(),
+            ) {
                 // Scrollable form body with MD3E segmented field groups
                 Column(
                     verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -393,7 +400,12 @@ fun ContactEditorScreen(
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = spec.horizontalPadding, vertical = 8.dp),
+                        .padding(
+                            start = spec.horizontalPadding,
+                            end = spec.horizontalPadding,
+                            top = 8.dp,
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ),
                 ) {
                     // Avatar Picker Section
                     Column(
@@ -440,7 +452,7 @@ fun ContactEditorScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = cs.primaryContainer,
-                                border = BorderStroke(2.dp, cs.surface),
+                                border = BorderStroke(2.dp, cs.surfaceContainer),
                                 modifier = Modifier
                                     .align(Alignment.BottomEnd)
                                     .padding(4.dp)
@@ -1100,7 +1112,7 @@ fun ContactEditorScreen(
                                         onClick = { onDraftChange(draft.copy(birthday = "")) },
                                         size = 32.dp,
                                         iconSize = 18.dp,
-                                        containerColor = cs.surfaceContainerHigh,
+                                        containerColor = cs.surfaceContainerHighest,
                                         contentColor = cs.onSurfaceVariant,
                                     )
                                 }
@@ -1149,7 +1161,7 @@ fun ContactEditorScreen(
                                         onClick = { onDraftChange(draft.copy(anniversary = "")) },
                                         size = 32.dp,
                                         iconSize = 18.dp,
-                                        containerColor = cs.surfaceContainerHigh,
+                                        containerColor = cs.surfaceContainerHighest,
                                         contentColor = cs.onSurfaceVariant,
                                     )
                                 }
@@ -1259,22 +1271,27 @@ fun ContactEditorScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.editor_discard_title)) },
             text = { Text(stringResource(R.string.editor_discard_message)) },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         showDiscardDialog = false
                         onCancel()
                     },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = cs.error,
+                        contentColor = cs.onError,
+                    ),
                 ) {
-                    Text(stringResource(R.string.discard), color = cs.error)
+                    Text(stringResource(R.string.discard))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) {
+                OutlinedButton(onClick = { showDiscardDialog = false }) {
                     Text(stringResource(R.string.keep_editing))
                 }
             },
@@ -1304,7 +1321,7 @@ fun ContactEditorScreen(
         DatePickerDialog(
             onDismissRequest = { activeDatePickerTarget = null },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
                             val localDate = Instant.ofEpochMilli(millis)
@@ -1328,7 +1345,7 @@ fun ContactEditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { activeDatePickerTarget = null }) {
+                OutlinedButton(onClick = { activeDatePickerTarget = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -1360,6 +1377,7 @@ fun ContactEditorScreen(
     if (showPhotoSourceDialog) {
         AlertDialog(
             onDismissRequest = { showPhotoSourceDialog = false },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.photo_picker_title)) },
             text = {
@@ -1368,8 +1386,8 @@ fun ContactEditorScreen(
                         index = 0,
                         count = 2,
                         outerRadius = 20.dp,
-                        innerRadius = 6.dp,
-                        containerColor = cs.surfaceContainerHigh,
+                        innerRadius = 4.dp,
+                        containerColor = cs.surfaceBright,
                         onClick = {
                             showPhotoSourceDialog = false
                             launchCameraCapture()
@@ -1393,8 +1411,8 @@ fun ContactEditorScreen(
                         index = 1,
                         count = 2,
                         outerRadius = 20.dp,
-                        innerRadius = 6.dp,
-                        containerColor = cs.surfaceContainerHigh,
+                        innerRadius = 4.dp,
+                        containerColor = cs.surfaceBright,
                         onClick = {
                             showPhotoSourceDialog = false
                             launchPhotoPicker()
@@ -1418,7 +1436,7 @@ fun ContactEditorScreen(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showPhotoSourceDialog = false }) {
+                OutlinedButton(onClick = { showPhotoSourceDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -1429,6 +1447,7 @@ fun ContactEditorScreen(
         var labelText by remember(req) { mutableStateOf(req.initialLabel) }
         AlertDialog(
             onDismissRequest = { customLabelRequest = null },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.custom_label_title)) },
             text = {
@@ -1442,7 +1461,7 @@ fun ContactEditorScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     enabled = labelText.isNotBlank(),
                     onClick = {
                         val trimmed = labelText.trim()
@@ -1487,7 +1506,7 @@ fun ContactEditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { customLabelRequest = null }) {
+                OutlinedButton(onClick = { customLabelRequest = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -1586,7 +1605,7 @@ private fun EditorSectionHeader(
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMediumEmphasized,
+            style = MaterialTheme.typography.labelLargeEmphasized,
             color = cs.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1703,9 +1722,11 @@ fun CreateLabelDialog(
     onDismiss: () -> Unit,
     onCreate: (String) -> Unit,
 ) {
+    val cs = MaterialTheme.colorScheme
     var text by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.new_label)) },
         text = {
@@ -1719,7 +1740,7 @@ fun CreateLabelDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = {
                     val trimmed = text.trim()
                     if (trimmed.isNotEmpty()) onCreate(trimmed)
@@ -1730,7 +1751,7 @@ fun CreateLabelDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

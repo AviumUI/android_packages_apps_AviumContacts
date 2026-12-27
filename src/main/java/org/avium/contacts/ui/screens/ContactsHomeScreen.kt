@@ -78,6 +78,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +96,7 @@ import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -280,7 +282,7 @@ fun ContactsHomeScreen(
     }
 
     Scaffold(
-        containerColor = cs.surface,
+        containerColor = cs.surfaceContainer,
     ) { innerPadding ->
         Box(
             contentAlignment = Alignment.TopCenter,
@@ -506,12 +508,12 @@ fun ContactsHomeScreen(
                                             item(key = "header_$letter") {
                                                 Text(
                                                     text = letter,
-                                                    style = MaterialTheme.typography.titleMediumEmphasized,
+                                                    style = MaterialTheme.typography.labelLargeEmphasized,
                                                     color = cs.primary,
                                                     modifier = Modifier.padding(
-                                                        start = 12.dp,
-                                                        top = 14.dp,
-                                                        bottom = 6.dp,
+                                                        start = 8.dp,
+                                                        top = 20.dp,
+                                                        bottom = 8.dp,
                                                     ),
                                                 )
                                             }
@@ -776,24 +778,29 @@ fun ContactsHomeScreen(
     if (showBatchDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showBatchDeleteConfirm = false },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(stringResource(R.string.delete_contacts_title, state.selectedContactIds.size))
             },
             text = { Text(stringResource(R.string.delete_contacts_message)) },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         showBatchDeleteConfirm = false
                         onDeleteSelected()
                     },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = cs.error,
+                        contentColor = cs.onError,
+                    ),
                 ) {
-                    Text(stringResource(R.string.delete), color = cs.error)
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBatchDeleteConfirm = false }) {
+                OutlinedButton(onClick = { showBatchDeleteConfirm = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -834,7 +841,7 @@ private fun FloatingSearchPillBar(
     val barHeight = if (spec.isCompactHeight) 48.dp else 54.dp
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = cs.surfaceContainerHigh,
+        color = cs.surfaceBright,
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -963,9 +970,9 @@ private fun PickModeTopHeader(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = stringResource(R.string.back),
                 onClick = onBack,
-                size = if (spec.isNarrow) 38.dp else 40.dp,
+                size = 40.dp,
                 iconSize = 21.dp,
-                containerColor = cs.surfaceContainerHigh,
+                containerColor = cs.surfaceContainerHighest,
                 contentColor = cs.onSurface,
             )
             Text(
@@ -980,7 +987,7 @@ private fun PickModeTopHeader(
 
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = cs.surfaceContainerHigh,
+            color = cs.surfaceBright,
             modifier = Modifier.fillMaxWidth().height(46.dp),
         ) {
             Row(
@@ -1272,7 +1279,7 @@ private fun FavoritesShowcaseStrip(
             )
             Text(
                 text = stringResource(R.string.favorites),
-                style = MaterialTheme.typography.titleMediumEmphasized,
+                style = MaterialTheme.typography.labelLargeEmphasized,
                 color = cs.primary,
             )
         }
@@ -1318,7 +1325,7 @@ private fun FavoritesShowcaseStrip(
                     val favShape = CircleShape
                     Surface(
                         shape = favShape,
-                        color = cs.surfaceContainerLow,
+                        color = cs.surfaceBright,
                         border = BorderStroke(2.dp, cs.primary.copy(alpha = 0.35f)),
                         modifier = Modifier.size(ringSize),
                     ) {
@@ -1373,7 +1380,7 @@ private fun ContactListRow(
     val avatarSize = if (spec.isNarrow) 40.dp else 44.dp
 
     val containerColor by animateColorAsState(
-        targetValue = if (selected) cs.secondaryContainer else cs.surfaceContainerLow,
+        targetValue = if (selected) cs.secondaryContainer else cs.surfaceBright,
         animationSpec = tween(160),
         label = "contact_row_bg",
     )
@@ -1574,6 +1581,7 @@ private fun PickDisambiguationDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = { Text(title) },
         text = {
@@ -1589,8 +1597,8 @@ private fun PickDisambiguationDialog(
                                 index = idx,
                                 count = items.size,
                                 outerRadius = 20.dp,
-                                innerRadius = 6.dp,
-                                containerColor = cs.surfaceContainerHigh,
+                                innerRadius = 4.dp,
+                                containerColor = cs.surfaceBright,
                                 onClick = { onSelectDataId(email.dataId!!) },
                             ) {
                                 Column(
@@ -1615,8 +1623,8 @@ private fun PickDisambiguationDialog(
                                 index = idx,
                                 count = items.size,
                                 outerRadius = 20.dp,
-                                innerRadius = 6.dp,
-                                containerColor = cs.surfaceContainerHigh,
+                                innerRadius = 4.dp,
+                                containerColor = cs.surfaceBright,
                                 onClick = { onSelectDataId(addr.dataId!!) },
                             ) {
                                 Column(
@@ -1636,36 +1644,36 @@ private fun PickDisambiguationDialog(
                     }
                     else -> {
                         val items = detail.phones.filter { it.dataId != null }
-                    items.forEachIndexed { idx, phone ->
-                        ExpressiveSegmentedItemSurface(
-                            index = idx,
-                            count = items.size,
-                            outerRadius = 20.dp,
-                            innerRadius = 6.dp,
-                            containerColor = cs.surfaceContainerHigh,
-                            onClick = { onSelectDataId(phone.dataId!!) },
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                        items.forEachIndexed { idx, phone ->
+                            ExpressiveSegmentedItemSurface(
+                                index = idx,
+                                count = items.size,
+                                outerRadius = 20.dp,
+                                innerRadius = 4.dp,
+                                containerColor = cs.surfaceBright,
+                                onClick = { onSelectDataId(phone.dataId!!) },
                             ) {
-                                Text(phone.number, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                Text(
-                                    phoneTypeLabel(phone.type, phone.customLabel),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cs.onSurfaceVariant,
-                                )
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                                ) {
+                                    Text(phone.number, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        phoneTypeLabel(phone.type, phone.customLabel),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
-                }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },
@@ -1768,12 +1776,14 @@ private fun MyProfileEditDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, String) -> Unit,
 ) {
+    val cs = MaterialTheme.colorScheme
     var name by remember(initial) { mutableStateOf(initial?.displayName.orEmpty()) }
     var phone by remember(initial) { mutableStateOf(initial?.phone.orEmpty()) }
     var email by remember(initial) { mutableStateOf(initial?.email.orEmpty()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = cs.surfaceContainerHigh,
         shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.my_profile_title)) },
         text = {
@@ -1811,7 +1821,7 @@ private fun MyProfileEditDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            Button(
                 enabled = name.isNotBlank() || phone.isNotBlank() || email.isNotBlank(),
                 onClick = { onSave(name, phone, email) },
             ) {
@@ -1819,7 +1829,7 @@ private fun MyProfileEditDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            OutlinedButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -46,9 +48,9 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -106,7 +108,7 @@ fun AccountAndToolsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = cs.surfaceContainerLow,
+        containerColor = cs.surfaceContainer,
     ) {
         Box(
             contentAlignment = Alignment.TopCenter,
@@ -174,18 +176,17 @@ fun AccountAndToolsSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
                 // Labels / Groups MD3E Segmented Group
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 6.dp),
+                        .padding(top = 20.dp, bottom = 8.dp),
                 ) {
                     SheetSectionTitle(
                         text = stringResource(R.string.sheet_labels),
+                        topPadding = 0.dp,
                         bottomPadding = 0.dp,
                         modifier = Modifier.weight(1f),
                     )
@@ -216,7 +217,7 @@ fun AccountAndToolsSheet(
                             val filter = AccountFilter.Group(group.id, group.title)
                             val selected = activeFilter == filter
                             val rowBg by animateColorAsState(
-                                targetValue = if (selected) cs.secondaryContainer else cs.surfaceContainer,
+                                targetValue = if (selected) cs.secondaryContainer else cs.surfaceBright,
                                 animationSpec = tween(160),
                                 label = "sheet_group_bg",
                             )
@@ -234,6 +235,7 @@ fun AccountAndToolsSheet(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .heightIn(min = 72.dp)
                                         .padding(horizontal = 16.dp, vertical = 12.dp),
                                 ) {
                                     Icon(
@@ -287,8 +289,6 @@ fun AccountAndToolsSheet(
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
 
                 // vCard Import / Export / Merge Tools MD3E Segmented Group
                 SheetSectionTitle(stringResource(R.string.sheet_vcard_tools))
@@ -346,6 +346,7 @@ fun AccountAndToolsSheet(
         val unnamedLabel = stringResource(R.string.unnamed_contact)
         AlertDialog(
             onDismissRequest = { showDuplicatesDialog = false },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.merge_duplicates)) },
             text = {
@@ -353,14 +354,14 @@ fun AccountAndToolsSheet(
                     Text(stringResource(R.string.no_duplicates_found))
                 } else {
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
                         modifier = Modifier.verticalScroll(rememberScrollState()),
                     ) {
                         AnimatedVisibility(visible = isBusy) {
                             LinearWavyProgressIndicator(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(bottom = 4.dp),
+                                    .padding(bottom = 6.dp),
                             )
                         }
                         duplicateClusters.forEachIndexed { idx, cluster ->
@@ -368,8 +369,8 @@ fun AccountAndToolsSheet(
                                 index = idx,
                                 count = duplicateClusters.size,
                                 outerRadius = 20.dp,
-                                innerRadius = 8.dp,
-                                containerColor = cs.surfaceContainerHigh,
+                                innerRadius = 4.dp,
+                                containerColor = cs.surfaceBright,
                             ) {
                                 Column(
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -433,7 +434,7 @@ fun AccountAndToolsSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showDuplicatesDialog = false }) {
+                OutlinedButton(onClick = { showDuplicatesDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -445,17 +446,19 @@ fun AccountAndToolsSheet(
         val unnamedLabel = stringResource(R.string.unnamed_contact)
         AlertDialog(
             onDismissRequest = { clusterPendingMerge = null },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.merge_confirm_title, cluster.contacts.size)) },
             text = {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                 ) {
                     Text(
                         text = stringResource(R.string.merge_confirm_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = cs.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
                     )
                     cluster.contacts.forEachIndexed { idx, contact ->
                         val name = contact.displayName.ifBlank { unnamedLabel }
@@ -465,9 +468,9 @@ fun AccountAndToolsSheet(
                         ExpressiveSegmentedItemSurface(
                             index = idx,
                             count = cluster.contacts.size,
-                            outerRadius = 16.dp,
-                            innerRadius = 6.dp,
-                            containerColor = cs.surfaceContainerHigh,
+                            outerRadius = 20.dp,
+                            innerRadius = 4.dp,
+                            containerColor = cs.surfaceBright,
                         ) {
                             Column(
                                 modifier = Modifier
@@ -496,7 +499,7 @@ fun AccountAndToolsSheet(
                 }
             },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         val target = cluster
@@ -511,7 +514,7 @@ fun AccountAndToolsSheet(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { clusterPendingMerge = null }) {
+                OutlinedButton(onClick = { clusterPendingMerge = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -531,22 +534,27 @@ fun AccountAndToolsSheet(
     groupPendingDelete?.let { group ->
         AlertDialog(
             onDismissRequest = { groupPendingDelete = null },
+            containerColor = cs.surfaceContainerHigh,
             shape = RoundedCornerShape(28.dp),
             title = { Text(stringResource(R.string.delete_label_title)) },
             text = { Text(stringResource(R.string.delete_label_message, group.title)) },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         groupPendingDelete = null
                         onDeleteGroup(group.id)
                     },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = cs.error,
+                        contentColor = cs.onError,
+                    ),
                 ) {
-                    Text(stringResource(R.string.delete), color = cs.error)
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { groupPendingDelete = null }) {
+                OutlinedButton(onClick = { groupPendingDelete = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -558,16 +566,17 @@ fun AccountAndToolsSheet(
 @Composable
 private fun SheetSectionTitle(
     text: String,
-    bottomPadding: Dp = 6.dp,
+    topPadding: Dp = 20.dp,
+    bottomPadding: Dp = 8.dp,
     modifier: Modifier = Modifier,
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMediumEmphasized,
+        style = MaterialTheme.typography.labelLargeEmphasized,
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.padding(start = 8.dp, bottom = bottomPadding),
+        modifier = modifier.padding(start = 8.dp, top = topPadding, bottom = bottomPadding),
     )
 }
 
@@ -590,12 +599,13 @@ private fun SheetSelectRow(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()
         },
+        modifier = Modifier.heightIn(min = 72.dp),
         shapes = ListItemDefaults.segmentedShapes(
             index = index.coerceIn(0, (count - 1).coerceAtLeast(0)),
             count = count.coerceAtLeast(1),
         ),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = cs.surfaceContainer,
+            containerColor = cs.surfaceBright,
             contentColor = cs.onSurface,
             leadingContentColor = cs.onSurfaceVariant,
             selectedContainerColor = cs.secondaryContainer,
@@ -668,12 +678,13 @@ private fun SheetActionRow(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()
         },
+        modifier = Modifier.heightIn(min = 72.dp),
         shapes = ListItemDefaults.segmentedShapes(
             index = index.coerceIn(0, (count - 1).coerceAtLeast(0)),
             count = count.coerceAtLeast(1),
         ),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = cs.surfaceContainer,
+            containerColor = cs.surfaceBright,
             contentColor = cs.onSurface,
             leadingContentColor = cs.primary,
         ),
