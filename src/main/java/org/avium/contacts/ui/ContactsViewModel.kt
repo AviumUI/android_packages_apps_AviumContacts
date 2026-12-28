@@ -1275,7 +1275,11 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
                     var written = 0
                     file.bufferedWriter(Charsets.UTF_8).use { writer ->
                         for (id in ids) {
-                            val detail = repository.loadContactDetail(id, cachedGroups = cachedGroups) ?: continue
+                            val detail = repository.loadContactDetail(
+                                id,
+                                cachedGroups = cachedGroups,
+                                includeRingtoneTitle = false,
+                            ) ?: continue
                             VCardHelper.writeVCard(writer, detail)
                             written++
                         }
@@ -1617,7 +1621,11 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
                     var written = 0
                     file.bufferedWriter(Charsets.UTF_8).use { writer ->
                         for (id in ids) {
-                            val detail = repository.loadContactDetail(id, cachedGroups = cachedGroups) ?: continue
+                            val detail = repository.loadContactDetail(
+                                id,
+                                cachedGroups = cachedGroups,
+                                includeRingtoneTitle = false,
+                            ) ?: continue
                             VCardHelper.writeVCard(writer, detail)
                             written++
                         }
@@ -1666,7 +1674,11 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
                     var written = 0
                     appContext.contentResolver.openOutputStream(destinationUri)?.bufferedWriter(Charsets.UTF_8)?.use { writer ->
                         for (id in targetIds) {
-                            val detail = repository.loadContactDetail(id, cachedGroups = cachedGroups) ?: continue
+                            val detail = repository.loadContactDetail(
+                                id,
+                                cachedGroups = cachedGroups,
+                                includeRingtoneTitle = false,
+                            ) ?: continue
                             VCardHelper.writeVCard(writer, detail)
                             written++
                         }

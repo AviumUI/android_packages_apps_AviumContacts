@@ -325,6 +325,7 @@ class ContactsRepository(private val context: Context) {
         contactId: Long,
         lookupKey: String? = null,
         cachedGroups: List<ContactGroup>? = null,
+        includeRingtoneTitle: Boolean = true,
     ): ContactDetail? = withContext(Dispatchers.IO) {
         val resolvedId = if (!lookupKey.isNullOrBlank()) {
             runCatching {
@@ -657,7 +658,7 @@ class ContactsRepository(private val context: Context) {
             groupIds = groupIds,
             groupTitles = groupTitles,
             customRingtone = customRingtone,
-            customRingtoneTitle = resolveRingtoneTitle(customRingtone),
+            customRingtoneTitle = if (includeRingtoneTitle) resolveRingtoneTitle(customRingtone) else null,
         )
     }
 
@@ -1308,7 +1309,12 @@ class ContactsRepository(private val context: Context) {
     fun resolveRingtoneTitle(ringtoneUri: String?): String? {
         val clean = ringtoneUri?.takeIf { it.isNotBlank() } ?: return null
         return runCatching {
-            RingtoneManager.getRingtone(context, Uri.parse(clean))?.getTitle(context)?.takeIf { it.isNotBlank() }
+            val ringtone = RingtoneManager.getRingtone(context, Uri.parse(clean)) ?: return@runCatching null
+            try {
+                ringtone.getTitle(context)?.takeIf { it.isNotBlank() }
+            } finally {
+                runCatching { ringtone.stop() }
+            }
         }.getOrNull()
     }
 
